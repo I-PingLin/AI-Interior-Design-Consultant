@@ -1,0 +1,124 @@
+<main class="min-h-screen bg-slate-100 font-sans p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto">
+    <header class="flex justify-between items-center pb-6 border-b border-slate-200">
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-600 p-2 rounded-lg text-white shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-800">AI Interior Design Consultant</h1>
+      </div>
+      @if (screen() !== 'upload') {
+        <button (click)="resetApp()" class="px-4 py-2 text-sm font-medium text-indigo-600 bg-white rounded-md hover:bg-slate-50 transition-colors border border-slate-300 shadow-sm">
+          Start Over
+        </button>
+      }
+    </header>
+
+    <div class="mt-8">
+      @if (screen() === 'upload') {
+        <div class="text-center max-w-2xl mx-auto p-10 bg-white rounded-xl shadow-md border border-slate-200">
+          <svg class="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <h2 class="mt-4 text-xl font-semibold text-slate-900">Reimagine Your Room with AI</h2>
+          <p class="mt-2 text-sm text-slate-500">Upload a photo of your space, and our AI will generate new designs in various styles. It's interior design, reinvented.</p>
+          <div class="mt-6">
+            <label for="file-upload" class="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+              <span>Upload a Photo</span>
+              <input id="file-upload" name="file-upload" type="file" class="sr-only" (change)="onFileSelected($event)" accept="image/png, image/jpeg">
+            </label>
+          </div>
+        </div>
+      }
+
+      @if (screen() === 'generating') {
+        <div class="text-center p-10">
+          <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-4 border-indigo-600"></div>
+          <h3 class="mt-6 text-lg font-semibold text-slate-700">Brewing up new designs...</h3>
+          <p class="mt-1 text-slate-500">This can take up to a minute. Great design takes time!</p>
+        </div>
+      }
+
+      @if (screen() === 'results' && originalImageUrl() && selectedGeneratedImage(); as selectedImage) {
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2 space-y-6">
+            <h2 class="text-xl font-semibold text-slate-800">Your Reimagined Room</h2>
+            <app-image-comparator [beforeImageUrl]="originalImageUrl()!" [afterImageUrl]="selectedImage.url" />
+
+            <div>
+              <h3 class="text-lg font-semibold text-slate-700 mb-3">Explore Styles</h3>
+              <div class="flex space-x-3 overflow-x-auto pb-4 -mx-1 px-1">
+                @for (image of generatedImages(); track image.style) {
+                  <button (click)="selectImage(image)" 
+                          class="relative flex-shrink-0 w-40 h-24 rounded-lg overflow-hidden ring-2 ring-offset-2 transition-all"
+                          [class.ring-indigo-500]="selectedImage.style === image.style"
+                          [class.ring-transparent]="selectedImage.style !== image.style">
+                    <img [src]="image.url" [alt]="image.style" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-2">
+                      <p class="text-white text-sm font-semibold">{{ image.style }}</p>
+                    </div>
+                  </button>
+                }
+                @if (isGeneratingInitial()) {
+                  @for (style of styles; track style) {
+                    <div class="flex-shrink-0 w-40 h-24 rounded-lg bg-slate-200 animate-pulse"></div>
+                  }
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-1 bg-white rounded-xl shadow-md border border-slate-200 flex flex-col h-[75vh]">
+            <div class="p-4 border-b border-slate-200">
+              <h3 class="font-semibold text-slate-800">Refine Your Design</h3>
+            </div>
+            
+            <div class="flex-1 p-4 space-y-4 overflow-y-auto">
+              @for (message of chatHistory(); track $index) {
+                <div class="flex" [class.justify-end]="message.role === 'user'" [class.justify-start]="message.role === 'model'">
+                  <div class="max-w-xs md:max-w-sm rounded-lg px-4 py-2 text-sm"
+                       [class.bg-indigo-500]="message.role === 'user'"
+                       [class.text-white]="message.role === 'user'"
+                       [class.bg-slate-200]="message.role === 'model'"
+                       [class.text-slate-800]="message.role === 'model'">
+                    <p [innerHTML]="message.text"></p>
+                    @if (message.items && message.items.length > 0) {
+                      <div class="mt-3 pt-3 border-t border-slate-300/50 space-y-2">
+                        <h4 class="font-semibold text-xs text-slate-600">SHOPPABLE ITEMS</h4>
+                        @for (item of message.items; track item.itemName) {
+                          <a [href]="item.exampleUrl" target="_blank" class="block p-2 bg-white/50 hover:bg-white/80 rounded-md transition-colors text-slate-700 no-underline">
+                            <p class="font-bold text-xs">{{ item.itemName }}</p>
+                            <p class="text-xs opacity-80">{{ item.description }}</p>
+                          </a>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+              @if (isChatting()) {
+                <div class="flex justify-start">
+                   <div class="max-w-xs md:max-w-sm rounded-lg px-4 py-2 bg-slate-200 text-slate-800">
+                      <div class="flex items-center space-x-2">
+                         <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse [animation-delay:-0.3s]"></div>
+                         <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse [animation-delay:-0.15s]"></div>
+                         <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse"></div>
+                      </div>
+                   </div>
+                </div>
+              }
+            </div>
+
+            <div class="p-4 border-t border-slate-200 bg-slate-50/70 rounded-b-xl">
+              <form (submit)="sendChatMessage(); $event.preventDefault()" class="relative">
+                <input type="text" placeholder="e.g., 'make the sofa green'" [value]="chatInput()" (input)="handleChatInput($event)" [disabled]="isChatting()"
+                  class="w-full pl-3 pr-12 py-2 rounded-md border-slate-300 focus:ring-indigo-500 focus:border-indigo-500 transition disabled:bg-slate-200 disabled:cursor-not-allowed"/>
+                <button type="submit" [disabled]="!chatInput() || isChatting()" class="absolute inset-y-0 right-0 flex items-center justify-center w-10 text-slate-500 hover:text-indigo-600 disabled:text-slate-300 disabled:cursor-not-allowed">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</main>

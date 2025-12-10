@@ -1,0 +1,34 @@
+<div class="relative w-full aspect-[16/9] overflow-hidden rounded-lg shadow-xl group cursor-col-resize">
+  <!-- Before Image (Bottom Layer) -->
+  <img [src]="beforeImageUrl()" alt="Original Room" class="absolute inset-0 w-full h-full object-cover select-none">
+  
+  <!-- After Image (Top Layer, clipped) -->
+  <div class="absolute inset-0 w-full h-full overflow-hidden" [style.clip-path]="clipStyle()">
+    <img [src]="afterImageUrl()" alt="AI Reimagined Room" class="absolute inset-0 w-full h-full object-cover select-none">
+  </div>
+  
+  <!-- Visual Divider Line -->
+  <div 
+    class="absolute top-0 bottom-0 w-1 bg-white/80 pointer-events-none transform -translate-x-1/2" 
+    [style.left.%]="sliderPosition()">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-full h-10 w-10 flex items-center justify-center shadow-md ring-2 ring-white/50">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Slider Control -->
+  <input 
+    type="range" 
+    min="0" 
+    max="100" 
+    [value]="sliderPosition()"
+    (input)="handleInput($event)"
+    aria-label="Compare original and reimagined images"
+    class="absolute inset-0 w-full h-full cursor-col-resize appearance-none bg-transparent focus:outline-none 
+           [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-full [&::-webkit-slider-thumb]:w-1 
+           [&::-webkit-slider-thumb]:bg-transparent
+           [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:h-full [&::-moz-range-thumb]:w-1 
+           [&::-moz-range-thumb]:bg-transparent">
+</div>

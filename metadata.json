@@ -1,0 +1,5 @@
+{
+  "name": "AI Interior Design Consultant",
+  "description": "Upload a photo of your room, and let AI reimagine it in various styles. Use the interactive slider to compare, and chat with the AI to refine the design and get shoppable links.",
+  "requestFramePermissions": []
+}
